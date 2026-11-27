@@ -13,7 +13,7 @@ from actualizar_abc import actualizar_abc
 from actualizar_kinepolis import actualizar_kinepolis
 
 HOST = "0.0.0.0"
-PORT = 5000
+PORT = 5050
 
 
 # ==========================================
