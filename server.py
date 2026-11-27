@@ -12,7 +12,7 @@ from actualizar_datos import actualizar_yelmo
 from actualizar_abc import actualizar_abc
 from actualizar_kinepolis import actualizar_kinepolis
 
-HOST = "127.0.0.1"
+HOST = "0.0.0.0"
 PORT = 5000
 
 
