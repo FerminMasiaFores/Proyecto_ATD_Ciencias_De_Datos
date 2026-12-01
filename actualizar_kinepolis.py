@@ -23,20 +23,14 @@ from almacenamiento.database import (
 )
 
 
-# ==========================================
-# CONFIGURACIÓN
-# ==========================================
-
 CADENA = "Kinépolis"
 
 HORAS_ACTUALIZACION = 24
 MINUTOS_REINTENTO = 30
 
-
-# ==========================================
-# CREAR TABLA DE CONTROL
-# ==========================================
-
+# Crea la tabla de SQLite que utilizamos para controlar las actualizaciones
+# de los cines de Kinépolis. En ella se guardan las fechas de los intentos,
+# las descargas correctas y el estado de cada cine.
 def crear_control_kinepolis():
 
     conexion = conectar()
@@ -59,11 +53,9 @@ def crear_control_kinepolis():
     finally:
         conexion.close()
 
-
-# ==========================================
-# CONSULTAR ESTADOS GUARDADOS
-# ==========================================
-
+# Consulta en la base de datos el historial de actualizaciones de Kinépolis.
+# Devuelve los resultados organizados por identificador de cine para poder
+# comprobar cuáles necesitan una nueva descarga.
 def obtener_estados():
 
     conexion = conectar()
@@ -93,11 +85,9 @@ def obtener_estados():
     finally:
         conexion.close()
 
-
-# ==========================================
-# COMPROBAR SI NECESITA ACTUALIZACIÓN
-# ==========================================
-
+# Comprueba si la cartelera de un cine debe actualizarse según su estado.
+# Si la última descarga fue correcta, espera 24 horas; si hubo un error,
+# permite volver a intentarlo después de 30 minutos.
 def necesita_actualizacion(registro, ahora):
 
     if registro is None:
@@ -127,11 +117,9 @@ def necesita_actualizacion(registro, ahora):
         >= HORAS_ACTUALIZACION * 3600
     )
 
-
-# ==========================================
-# REGISTRAR ESTADO DE UN CINE
-# ==========================================
-
+# Guarda el resultado de la actualización de un cine en SQLite.
+# Registra cuándo se realizó el intento y conserva la fecha de la última
+# descarga válida si la nueva actualización ha fallado.
 def registrar_estado(id_cine, estado, detalle=""):
 
     ahora = int(time.time())
@@ -184,11 +172,10 @@ def registrar_estado(id_cine, estado, detalle=""):
     finally:
         conexion.close()
 
-
-# ==========================================
-# ACTUALIZAR KINÉPOLIS
-# ==========================================
-
+# Coordina la actualización de todas las carteleras de Kinépolis.
+# Comprueba qué cines tienen datos pendientes, descarga la información una
+# sola vez, normaliza las películas y guarda las carteleras en SQLite.
+# Si hay errores, conserva los datos anteriores y muestra un resumen final.
 def actualizar_kinepolis():
 
     print("\n" + "=" * 50)
@@ -201,8 +188,6 @@ def actualizar_kinepolis():
     estados = obtener_estados()
     ahora = int(time.time())
 
-    # Utilizar los identificadores ya configurados
-    # en nuestro módulo de integración.
     identificadores = set(CIUDAD_POR_CINE)
 
     pendientes = {
@@ -225,10 +210,6 @@ def actualizar_kinepolis():
     print("Cines pendientes:", len(pendientes))
     print("Cines recientes:", resumen["omitidos"])
 
-    # ======================================
-    # NO DESCARGAR SI TODO ESTÁ ACTUALIZADO
-    # ======================================
-
     if not pendientes:
 
         print(
@@ -240,10 +221,6 @@ def actualizar_kinepolis():
         )
 
         return resumen
-
-    # ======================================
-    # UNA ÚNICA DESCARGA PARA TODOS LOS CINES
-    # ======================================
 
     try:
 
@@ -311,9 +288,7 @@ def actualizar_kinepolis():
 
         return resumen
 
-    # ======================================
-    # GUARDAR LAS CARTELERAS PENDIENTES
-    # ======================================
+# GUARDAR LAS CARTELERAS PENDIENTES
 
     procesados = set()
 
@@ -438,9 +413,7 @@ def actualizar_kinepolis():
 
         resumen["fallidos"] += 1
 
-    # ======================================
-    # RESUMEN FINAL
-    # ======================================
+# RESUMEN FINAL
 
     print("\n" + "=" * 50)
     print("       RESUMEN ACTUALIZACIÓN KINÉPOLIS")
@@ -452,11 +425,6 @@ def actualizar_kinepolis():
     print("Carteleras vacías:", resumen["vacios"])
 
     return resumen
-
-
-# ==========================================
-# EJECUCIÓN INDEPENDIENTE
-# ==========================================
 
 if __name__ == "__main__":
     actualizar_kinepolis()

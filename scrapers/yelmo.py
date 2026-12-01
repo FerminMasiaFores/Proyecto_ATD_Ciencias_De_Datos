@@ -5,11 +5,6 @@ from pathlib import Path
 from curl_cffi import requests
 from dotenv import load_dotenv
 
-
-# ==========================================
-# CONFIGURACIÓN DE LA API
-# ==========================================
-
 # Cargar el archivo .env desde la raíz del proyecto
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -22,7 +17,6 @@ if not API_KEY:
 
 
 # Endpoints GraphQL
-
 URL_PELICULAS = (
     "https://api-g.cinepolis.com/v2/billboards/graphql"
 )
@@ -32,9 +26,7 @@ URL_CINES = (
 )
 
 
-# ==========================================
 # CONSULTA GRAPHQL DE PELÍCULAS
-# ==========================================
 
 QUERY_MOVIES = """
 query Movies(
@@ -103,9 +95,7 @@ query Movies(
 """
 
 
-# ==========================================
 # CONSULTA GRAPHQL DE CIUDADES Y CINES
-# ==========================================
 
 QUERY_CITIES = """
 query Cities($countryId: String!) {
@@ -149,10 +139,9 @@ query Cities($countryId: String!) {
 """
 
 
-# ==========================================
-# FUNCIÓN GENERAL PARA CONSULTAR GRAPHQL
-# ==========================================
-
+# Realiza una petición a la API GraphQL de Yelmo utilizando la consulta
+# y los parámetros recibidos. Añade las cabeceras necesarias, comprueba
+# que la respuesta sea correcta y devuelve los datos obtenidos en JSON.
 def _consultar_graphql(
     payload,
     descripcion,
@@ -210,11 +199,9 @@ def _consultar_graphql(
 
     return datos
 
-
-# ==========================================
-# OBTENER PELÍCULAS DE UN CINE
-# ==========================================
-
+# Prepara la consulta GraphQL para obtener las películas en cartelera
+# de un cine de Yelmo. Utiliza el identificador del cine y devuelve
+# la respuesta de la API para procesarla posteriormente.
 def obtener_peliculas(cine=""):
 
     variables = {
@@ -237,11 +224,9 @@ def obtener_peliculas(cine=""):
         URL_PELICULAS
     )
 
-
-# ==========================================
-# OBTENER TODAS LAS CIUDADES Y CINES YELMO
-# ==========================================
-
+# Obtiene de la API de Yelmo las ciudades y los cines disponibles.
+# Descarta los cines sin identificador o nombre, agrupa cada cine en su
+# ciudad y devuelve las listas ordenadas alfabéticamente.
 def obtener_cines():
 
     payload = {

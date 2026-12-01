@@ -6,9 +6,7 @@ from almacenamiento.database import (
 )
 
 
-# ==========================================
 # CAMPOS COMUNES DE UNA PELÍCULA
-# ==========================================
 
 CAMPOS_PELICULA = [
     "cadena",
@@ -23,10 +21,9 @@ CAMPOS_PELICULA = [
 ]
 
 
-# ==========================================
-# REGISTRAR UBICACIONES
-# ==========================================
-
+# Recibe las ciudades y los cines de una cadena y los registra
+# en la base de datos. Antes de guardar la información, comprueba
+# que las tablas necesarias estén creadas.
 def registrar_ubicaciones(cadena, ciudades):
 
     crear_tablas()
@@ -36,11 +33,10 @@ def registrar_ubicaciones(cadena, ciudades):
         ciudades
     )
 
-
-# ==========================================
-# VALIDAR PELÍCULA NORMALIZADA
-# ==========================================
-
+# Comprueba que una película tenga todos los campos necesarios
+# y que pertenezca a la cadena indicada. También verifica que
+# tenga identificador, título y que los géneros sean una lista.
+# Si algún dato no es válido, genera un error para evitar guardarlo.
 def validar_pelicula(pelicula, cadena):
 
     if not isinstance(pelicula, dict):
@@ -74,11 +70,10 @@ def validar_pelicula(pelicula, cadena):
 
     return True
 
-
-# ==========================================
-# REGISTRAR CARTELERA
-# ==========================================
-
+# Recibe la cartelera normalizada de un cine y comprueba que
+# todas sus películas tengan los datos necesarios mediante
+# validar_pelicula(). Si todo es correcto, guarda la cartelera
+# y sus relaciones en la base de datos SQLite.
 def registrar_cartelera(
     cadena,
     id_cine,

@@ -1,12 +1,9 @@
-
 import json
 import sqlite3
 from pathlib import Path
 
 
-# ==========================================
 # CONFIGURACIÓN DE LA BASE DE DATOS
-# ==========================================
 
 RUTA_BD = (
     Path(__file__).resolve().parent.parent
@@ -14,7 +11,9 @@ RUTA_BD = (
     / "cinedata.db"
 )
 
-
+# Abre una conexión con la base de datos SQLite de CineData. Si la carpeta
+# de datos todavía no existe, la crea y activa las claves externas para
+# mantener correctamente las relaciones entre las distintas tablas.
 def conectar():
     RUTA_BD.parent.mkdir(
         parents=True,
@@ -29,11 +28,9 @@ def conectar():
 
     return conexion
 
-
-# ==========================================
-# CREAR LAS TABLAS
-# ==========================================
-
+# Crea las tablas necesarias para almacenar cines, ciudades y películas,
+# además de las relaciones entre ellos. Si las tablas ya existen,
+# las conserva para no perder la información que se haya guardado.
 def crear_tablas():
 
     conexion = conectar()
@@ -113,11 +110,9 @@ def crear_tablas():
     finally:
         conexion.close()
 
-
-# ==========================================
-# GUARDAR PELÍCULAS DE UN CINE
-# ==========================================
-
+# Guarda o actualiza las películas de un cine y sus relaciones en SQLite.
+# Comprueba que la cartelera no esté vacía, actualiza los datos de las
+# películas y sustituye las relaciones antiguas de ese cine por las nuevas.
 def guardar_cartelera(
     cadena,
     id_cine,
@@ -226,11 +221,9 @@ def guardar_cartelera(
 
     return len(peliculas)
 
-
-# ==========================================
-# CONSULTAR PELÍCULAS GUARDADAS
-# ==========================================
-
+# Consulta las películas que tenemos guardadas para un cine concreto.
+# Busca sus títulos mediante la relación entre cines y películas y
+# devuelve una lista ordenada alfabéticamente.
 def consultar_peliculas_de_cine(
     cadena,
     id_cine
@@ -261,16 +254,9 @@ def consultar_peliculas_de_cine(
     finally:
         conexion.close()
 
-
-# ==========================================
-# GUARDAR CIUDADES Y CINES DE YELMO
-# ==========================================
-
-
-# ==========================================
-# GUARDAR UBICACIONES DE CUALQUIER CADENA
-# ==========================================
-
+# Recibe las ciudades y los cines de una cadena y los registra en SQLite.
+# Si alguno ya existe, actualiza su nombre y mantiene la relación entre
+# cada cine y su ciudad. Al finalizar, devuelve cuántos registros ha tratado.
 def guardar_ubicaciones(cadena, ciudades):
 
     if not isinstance(cadena, str) or not cadena.strip():
@@ -359,11 +345,9 @@ def guardar_ubicaciones(cadena, ciudades):
 
     return total_ciudades, total_cines
 
-
-# ==========================================
-# COMPATIBILIDAD CON EL CÓDIGO DE YELMO
-# ==========================================
-
+# Permite guardar las ubicaciones de Yelmo utilizando la función general
+# guardar_ubicaciones(). Así se mantiene la compatibilidad con el código
+# que llama específicamente a esta función para la cadena Yelmo.
 def guardar_ubicaciones_yelmo(ciudades):
 
     return guardar_ubicaciones(

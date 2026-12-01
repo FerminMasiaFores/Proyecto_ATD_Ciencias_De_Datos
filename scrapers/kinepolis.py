@@ -8,10 +8,6 @@ import os
 import tempfile
 
 
-# ==========================================
-# CONFIGURACIÓN
-# ==========================================
-
 # Kinépolis no tiene un enlace aparte para la cartelera: las sesiones
 # y las películas van metidas dentro del HTML de la página principal,
 # en el script "jQuery.extend(Drupal.settings, {...})".
@@ -40,10 +36,8 @@ ARCHIVO_LOCAL = (
 _cartelera = None
 
 
-# ==========================================
-# CARGAR LA CARTELERA
-# ==========================================
-
+# Localiza el bloque JSON de la cartelera dentro del HTML de Kinépolis.
+# Extrae el objeto completo sin tener que buscar manualmente su final.
 def _extraer_cartelera(html):
 
     # Buscar dónde empiezan los datos y la llave "{" que los abre.
@@ -56,7 +50,8 @@ def _extraer_cartelera(html):
 
     return datos
 
-
+# Descarga la página principal de Kinépolis y comprueba la respuesta HTTP.
+# Después extrae del HTML los datos de las películas y sus sesiones.
 def _descargar_cartelera():
 
     print("Descargando la cartelera de", URL_CARTELERA)
@@ -69,12 +64,9 @@ def _descargar_cartelera():
 
     return _extraer_cartelera(respuesta.text)
 
-
-
-# ==========================================
-# GUARDAR COPIA LOCAL DE FORMA SEGURA
-# ==========================================
-
+# Guarda una copia de la cartelera en un archivo JSON local.
+# Primero escribe en un archivo temporal para conservar la copia anterior
+# si ocurre algún problema durante el guardado.
 def _guardar_archivo_local(datos):
 
     ARCHIVO_LOCAL.parent.mkdir(
@@ -88,7 +80,6 @@ def _guardar_archivo_local(datos):
         # Escribir primero en un archivo temporal.
         # Así no dañamos el JSON anterior si
         # se interrumpe la escritura.
-
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
@@ -121,7 +112,8 @@ def _guardar_archivo_local(datos):
             archivo_temporal.unlink()
 
 
-
+# Lee el archivo JSON guardado anteriormente para recuperar
+# la cartelera cuando no se puede descargar desde la página web.
 def _leer_archivo_local():
 
     print("Usando el archivo local:", ARCHIVO_LOCAL.name)
@@ -129,11 +121,8 @@ def _leer_archivo_local():
     with open(ARCHIVO_LOCAL, encoding="utf-8") as f:
         return json.load(f)
 
-
-# ==========================================
-# VALIDAR DATOS DESCARGADOS
-# ==========================================
-
+# Comprueba que los datos descargados contienen listas de películas y
+# sesiones con una estructura válida antes de utilizarlos o guardarlos.
 def _validar_cartelera(datos):
 
     if not isinstance(datos, dict):
@@ -166,7 +155,6 @@ def _validar_cartelera(datos):
 
     # Verificar que los datos tienen una
     # estructura reconocible.
-
     peliculas_validas = any(
         isinstance(pelicula, dict)
         and pelicula.get("id")
@@ -191,11 +179,9 @@ def _validar_cartelera(datos):
         "sesiones": sesiones
     }
 
-
-# ==========================================
-# FORZAR ACTUALIZACIÓN DESDE LA WEB
-# ==========================================
-
+# Fuerza una descarga nueva desde la web de Kinépolis, valida los datos
+# y guarda una copia JSON de respaldo. También actualiza la cartelera
+# que se conserva en memoria para el resto del programa.
 def actualizar_cartelera():
 
     global _cartelera
@@ -231,22 +217,19 @@ def actualizar_cartelera():
 
     return _cartelera
 
-
-
-# ==========================================
-# CARGAR CARTELERA CON RESPALDO LOCAL
-# ==========================================
-
+# Obtiene la cartelera utilizando primero los datos ya cargados en memoria.
+# Si no existen, intenta descargarla y, si falla, recupera la última
+# copia válida guardada en el archivo JSON local.
 def cargar_cartelera():
 
     global _cartelera
 
-    # 1. Reutilizar los datos de memoria
+    # Reutilizar los datos de memoria
     # si ya están cargados.
     if _cartelera is not None:
         return _cartelera
 
-    # 2. Intentar una descarga nueva.
+    # Intentar una descarga nueva.
     try:
         return actualizar_cartelera()
 
@@ -267,7 +250,7 @@ def cargar_cartelera():
             "copia local..."
         )
 
-    # 3. Utilizar el respaldo si falla la web.
+    # Utilizar el respaldo si falla la web.
     datos = _leer_archivo_local()
 
     _cartelera = _validar_cartelera(
@@ -278,10 +261,8 @@ def cargar_cartelera():
 
     return _cartelera
 
-# ==========================================
-# LIMPIEZA DE DATOS
-# ==========================================
 
+# LIMPIEZA DE DATOS
 # Idiomas que aparecen en "rawSessionAttributes"
 IDIOMAS = {
     "Spanish": "Español",
@@ -301,14 +282,9 @@ SUBTITULOS = {
 }
 
 
-
-# ==========================================
-# FECHAS Y HORAS DE LAS SESIONES
-# ==========================================
-
 ZONA_HORARIA = ZoneInfo("Europe/Madrid")
-
-
+# Convierte la fecha y hora de una sesión a la zona horaria de Madrid
+# para poder trabajar con las sesiones en horario local.
 def _hora_sesion(sesion):
 
     # Kinépolis proporciona fechas con zona horaria.
@@ -328,7 +304,8 @@ def _hora_sesion(sesion):
     # Convertir a la hora española
     return fecha.astimezone(ZONA_HORARIA)
 
-
+# Filtra las sesiones de la cartelera y devuelve solamente las del
+# cine indicado cuya fecha y hora todavía no han pasado.
 def _sesiones_futuras(cine):
 
     ahora = datetime.now(ZONA_HORARIA)
@@ -342,8 +319,8 @@ def _sesiones_futuras(cine):
         and _hora_sesion(sesion) >= ahora
     ]
 
-
-
+# Interpreta los atributos de una sesión para identificar su idioma
+# y sus subtítulos, y devuelve una descripción legible para el usuario.
 def _version(atributos):
 
     # Ejemplo de atributos: "2D,English,es"
@@ -367,7 +344,8 @@ def _version(atributos):
 
     return idioma
 
-
+# Selecciona y organiza los campos que necesitamos de cada película
+# de Kinépolis, adaptando sus datos a una estructura más sencilla.
 def _limpiar_pelicula(pelicula):
 
     estreno = (pelicula.get("releaseDate") or "")[:10]
@@ -394,11 +372,8 @@ def _limpiar_pelicula(pelicula):
         "sinopsis": sinopsis
     }
 
-
-# ==========================================
-# OBTENER TODOS LOS CINES KINÉPOLIS
-# ==========================================
-
+# Identifica los cines de Kinépolis a partir de las sesiones descargadas.
+# Evita los cines repetidos y devuelve sus nombres ordenados.
 def obtener_cines():
 
     cines = {}
@@ -419,11 +394,9 @@ def obtener_cines():
     # Ordenar los cines alfabéticamente
     return sorted(lista, key=lambda c: c["nombre"].casefold())
 
-
-# ==========================================
-# OBTENER PELÍCULAS DE UN CINE
-# ==========================================
-
+# Obtiene las películas disponibles en el cine seleccionado a partir
+# de sus sesiones futuras. Añade los formatos de proyección y devuelve
+# la cartelera ordenada alfabéticamente.
 def obtener_peliculas(cine):
 
     # Guardar en qué formatos se proyecta cada película
@@ -453,11 +426,9 @@ def obtener_peliculas(cine):
 
     return sorted(peliculas, key=lambda p: p["titulo"].casefold())
 
-
-# ==========================================
-# OBTENER SESIONES DE UNA PELÍCULA
-# ==========================================
-
+# Busca las próximas sesiones de una película en un cine concreto.
+# Devuelve la fecha, la sala, el formato, la versión y la disponibilidad
+# de cada sesión, ordenadas por fecha.
 def obtener_sesiones(cine, id_pelicula):
 
     sesiones = []

@@ -11,22 +11,21 @@ from threading import Thread
 from actualizar_datos import actualizar_yelmo
 from actualizar_abc import actualizar_abc
 from actualizar_kinepolis import actualizar_kinepolis
-
+# Conoexión local:
+# HOST = "127.0.0.1"
+# Conexión remota:
 HOST = "0.0.0.0"
 PORT = 5050
 
-
-# ==========================================
-# PROCESAR PETICIONES
-# ==========================================
-
+# Recibe una petición del cliente y comprueba qué acción se ha solicitado.
+# Consulta en SQLite las cadenas, ciudades, cines o películas que correspondan.
+# Si se pide una ficha, añade la información de TMDb cuando está disponible
+# y devuelve el resultado o un mensaje de error en un diccionario.
 def procesar_peticion(peticion):
 
     accion = peticion.get("accion")
 
-    # ======================================
-    # LISTAR CADENAS
-    # ======================================
+# LISTAR CADENAS
 
     if accion == "listar_cadenas":
 
@@ -49,9 +48,7 @@ def procesar_peticion(peticion):
         finally:
             conexion.close()
 
-    # ======================================
-    # LISTAR CIUDADES DE UNA CADENA
-    # ======================================
+# LISTAR CIUDADES DE UNA CADENA
 
     elif accion == "listar_ciudades":
 
@@ -92,9 +89,7 @@ def procesar_peticion(peticion):
         finally:
             conexion.close()
 
-    # ======================================
-    # LISTAR CINES DE UNA CIUDAD
-    # ======================================
+# LISTAR CINES DE UNA CIUDAD
 
     elif accion == "listar_cines":
 
@@ -141,9 +136,7 @@ def procesar_peticion(peticion):
         finally:
             conexion.close()
 
-    # ======================================
     # LISTAR PELÍCULAS DE UN CINE
-    # ======================================
 
     elif accion == "listar_peliculas":
 
@@ -189,9 +182,7 @@ def procesar_peticion(peticion):
         finally:
             conexion.close()
 
-    # ======================================
     # CONSULTAR FICHA DE PELÍCULA
-    # ======================================
 
     elif accion == "detalle_pelicula":
 
@@ -276,21 +267,17 @@ def procesar_peticion(peticion):
             "datos": pelicula
         }
 
-    # ======================================
-    # ACCIÓN DESCONOCIDA
-    # ======================================
+# ACCIÓN DESCONOCIDA
 
     return {
         "ok": False,
         "error": "Acción desconocida"
     }
 
-
-
-# ==========================================
-# ACTUALIZACIONES AUTOMÁTICAS DE CINEDATA
-# ==========================================
-
+# Comprueba periódicamente si hay que actualizar las carteleras de Yelmo,
+# Kinépolis y ABC. Ejecuta el actualizador de cada cadena, muestra un resumen
+# de los resultados y evita que un fallo en una de ellas detenga las demás.
+# Al terminar, espera 30 minutos antes de volver a comprobarlas.
 def ciclo_actualizaciones():
 
     while True:
@@ -299,9 +286,7 @@ def ciclo_actualizaciones():
         print("   ACTUALIZACIONES AUTOMÁTICAS CINEDATA")
         print("=" * 50)
 
-        # ==================================
-        # CADENAS CON ACTUALIZACIÓN AUTOMÁTICA
-        # ==================================
+# CADENAS CON ACTUALIZACIÓN AUTOMÁTICA
 
         actualizadores = [
             ("Yelmo", actualizar_yelmo),
@@ -309,10 +294,7 @@ def ciclo_actualizaciones():
             ("ABC", actualizar_abc)
         ]
 
-
-        # ==================================
-        # ACTUALIZAR CADA CADENA
-        # ==================================
+# ACTUALIZAR CADA CADENA
 
         for nombre_cadena, funcion_actualizar in actualizadores:
 
@@ -322,7 +304,6 @@ def ciclo_actualizaciones():
 
             try:
 
-                # Ejecutar el actualizador correspondiente
                 resultado = funcion_actualizar()
 
                 if resultado is None:
@@ -339,9 +320,7 @@ def ciclo_actualizaciones():
 
                     continue
 
-                # ==================================
-                # MOSTRAR RESUMEN
-                # ==================================
+# MOSTRAR RESUMEN
 
                 print("\n--- RESULTADO DE LA CADENA ---")
 
@@ -382,13 +361,9 @@ def ciclo_actualizaciones():
                     "Se conservan los datos anteriores."
                 )
 
-                # Un error en una cadena no impide
-                # actualizar las demás
                 continue
 
-        # ==================================
-        # FINAL DEL CICLO
-        # ==================================
+# FINAL DEL CICLO
 
         print("\n" + "=" * 50)
         print("    COMPROBACIÓN GENERAL FINALIZADA")
@@ -398,16 +373,12 @@ def ciclo_actualizaciones():
             "\nPróxima comprobación en 30 minutos."
         )
 
-        # Esperar antes de comprobar de nuevo
         time.sleep(30 * 60)
 
-
-
-
-# ==========================================
-# INICIAR SERVIDOR TCP
-# ==========================================
-
+# Prepara la base de datos e inicia el servidor TCP en la IP y el puerto
+# configurados. Ejecuta las actualizaciones en un hilo independiente y
+# atiende las conexiones de los clientes, procesando sus peticiones JSON
+# y enviando las respuestas correspondientes.
 def iniciar_servidor():
 
     crear_tablas()
@@ -432,12 +403,6 @@ def iniciar_servidor():
 
         print(f"Escuchando en {HOST}:{PORT}")
 
-        # Actualizar en un hilo independiente,
-        # sin bloquear las conexiones TCP.
-
-        # Ejecutar actualizaciones en segundo plano
-        # mientras el servidor atiende clientes.
-
         hilo_actualizacion = Thread(
             target=ciclo_actualizaciones,
             daemon=True
@@ -445,10 +410,7 @@ def iniciar_servidor():
 
         hilo_actualizacion.start()
 
-
-        # Continuar atendiendo clientes
         while True:
-
 
             conexion_cliente, direccion = servidor.accept()
 

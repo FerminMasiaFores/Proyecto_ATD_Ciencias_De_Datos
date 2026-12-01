@@ -6,10 +6,10 @@ import unicodedata
 from datetime import datetime
 
 
-# ==========================================
-# GENERAR IDENTIFICADOR DE PELÍCULA
-# ==========================================
-
+# Genera un identificador único a partir del título de una película.
+# Primero elimina las diferencias entre mayúsculas, tildes y espacios,
+# y después utiliza SHA-256 para obtener un identificador que permita
+# reconocer la misma película en los distintos cines ABC.
 def generar_id(titulo):
 
     texto = unicodedata.normalize(
@@ -31,11 +31,9 @@ def generar_id(titulo):
 
     return f"abc-{identificador}"
 
-
-# ==========================================
-# NORMALIZAR GÉNEROS
-# ==========================================
-
+# Convierte los géneros de una película en una lista de textos.
+# Admite tanto listas como cadenas de texto con varios géneros
+# separados por distintos caracteres y elimina los espacios sobrantes.
 def normalizar_generos(valor):
 
     if isinstance(valor, list):
@@ -53,11 +51,10 @@ def normalizar_generos(valor):
         if isinstance(genero, str) and genero.strip()
     ]
 
-
-# ==========================================
-# NORMALIZAR DURACIÓN
-# ==========================================
-
+# Adapta la duración de las películas a un formato común.
+# Si recibe un número, añade la unidad de minutos. También acepta
+# duraciones que ya vienen como texto y devuelve una cadena vacía
+# cuando el valor no es válido.
 def normalizar_duracion(valor):
 
     if isinstance(valor, (int, float)) and not isinstance(valor, bool):
@@ -74,11 +71,9 @@ def normalizar_duracion(valor):
 
     return ""
 
-
-# ==========================================
-# NORMALIZAR FECHA DE ESTRENO
-# ==========================================
-
+# Comprueba los distintos formatos en los que puede aparecer la
+# fecha de estreno de una película y los convierte al formato
+# año-mes-día. Si no reconoce la fecha, devuelve una cadena vacía.
 def normalizar_fecha(valor):
 
     if not valor:
@@ -102,11 +97,10 @@ def normalizar_fecha(valor):
 
     return ""
 
-
-# ==========================================
-# NORMALIZAR UNA PELÍCULA ABC
-# ==========================================
-
+# Recibe los datos de una película obtenida de ABC y los transforma
+# al formato común de CineData. Comprueba que tenga un título válido,
+# genera su identificador y normaliza los géneros, la duración y la
+# fecha de estreno antes de preparar los datos para SQLite.
 def normalizar_pelicula_abc(pelicula):
 
     if not isinstance(pelicula, dict):
@@ -145,11 +139,10 @@ def normalizar_pelicula_abc(pelicula):
         )
     }
 
-
-# ==========================================
-# NORMALIZAR LISTA DE PELÍCULAS ABC
-# ==========================================
-
+# Recorre todas las películas obtenidas de un cine ABC y utiliza
+# normalizar_pelicula_abc() para adaptar sus datos al formato común.
+# También evita que se guarden películas repetidas utilizando
+# sus identificadores y devuelve la lista de películas normalizadas.
 def normalizar_peliculas_abc(peliculas):
 
     resultado = {}

@@ -1,14 +1,8 @@
-
-# ==========================================
-# NORMALIZACIÓN DE PELÍCULAS
-# ==========================================
-
-
+# Recibe los datos de una película obtenidos de Yelmo y los adapta
+# al formato común de CineData. Comprueba que tenga identificador
+# y título, y organiza el resto de la información para poder
+# almacenarla posteriormente en la base de datos.
 def normalizar_pelicula_yelmo(pelicula):
-    """
-    Convierte una película de Yelmo
-    al formato común de CineData.
-    """
 
     id_pelicula = pelicula.get("id") or ""
     titulo = pelicula.get("name") or ""
@@ -32,12 +26,11 @@ def normalizar_pelicula_yelmo(pelicula):
         )[:10]
     }
 
-
+# Recorre todas las películas descargadas de Yelmo y utiliza
+# normalizar_pelicula_yelmo() para convertirlas al formato común.
+# Descarta las que no tengan los datos mínimos necesarios
+# y devuelve una lista con las películas normalizadas.
 def normalizar_peliculas_yelmo(peliculas):
-    """
-    Normaliza una lista completa
-    de películas de Yelmo.
-    """
 
     resultado = []
 

@@ -10,7 +10,10 @@ load_dotenv()
 
 URL = "https://api.themoviedb.org/3/search/movie"
 
-
+# Recibe el título de una película y lo transforma a un formato
+# más sencillo para facilitar las comparaciones. Elimina las tildes,
+# las diferencias entre mayúsculas y minúsculas y los caracteres
+# especiales, evitando problemas al comparar títulos de distintas fuentes.
 def normalizar_titulo(titulo):
     texto = unicodedata.normalize("NFKD", titulo.casefold())
 
@@ -21,7 +24,11 @@ def normalizar_titulo(titulo):
 
     return re.sub(r"[^a-z0-9]+", " ", texto).strip()
 
-
+# Busca una película en la API de TMDb utilizando su título y el token
+# de acceso guardado en .env. Compara los títulos normalizados para
+# encontrar una coincidencia fiable y utiliza el año de estreno si
+# aparecen varias películas con el mismo título. Si no encuentra
+# una coincidencia clara, devuelve None para evitar datos incorrectos.
 def buscar_pelicula_tmdb(titulo, titulo_original="", fecha_estreno=""):
     token = os.getenv("TMDB_READ_TOKEN")
 

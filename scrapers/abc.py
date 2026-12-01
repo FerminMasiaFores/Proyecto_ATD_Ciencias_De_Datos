@@ -4,12 +4,7 @@ import requests
 import time
 
 
-
-
-
-# ==================================================
 # CONFIGURACIÓN DE LOS CINES ABC
-# ==================================================
 
 CINES_ABC = {
     "ABC Park": {
@@ -44,13 +39,9 @@ HEADERS = {
 }
 
 
-# ==================================================
-# CONEXIÓN CON LA WEB
-# ==================================================
-
-
-
-
+# Consulta la cartelera de uno de los cines ABC a través de su página de reservas.
+# Prepara la petición HTTP con los datos del cine, comprueba la respuesta
+# y devuelve el JSON con los eventos y las sesiones disponibles.
 def obtener_cartelera_json(cine):
 
     datos_cine = CINES_ABC[cine]
@@ -99,17 +90,9 @@ def obtener_cartelera_json(cine):
 
     return datos
 
-# ==================================================
-# OBTENER ENLACES DE LAS PELÍCULAS
-# ==================================================
-
-
-
-
-# ==================================================
-# BUSCAR INFORMACIÓN DENTRO DEL TEXTO
-# ==================================================
-
+# Busca un dato concreto dentro de un texto utilizando su etiqueta,
+# como DIRECTOR, REPARTO o DURACIÓN. Si encuentra el apartado solicitado,
+# devuelve su contenido; en caso contrario, devuelve None.
 def buscar_dato(texto, etiqueta):
 
     etiquetas = (
@@ -133,11 +116,9 @@ def buscar_dato(texto, etiqueta):
 
     return None
 
-
-# ==================================================
-# EXTRAER INFORMACIÓN DE UNA PELÍCULA
-# ==================================================
-
+# Revisa los datos generales de la película y los formatos de sus sesiones
+# para identificar los idiomas y versiones disponibles. Elimina las
+# repeticiones antes de devolver la lista de idiomas.
 def obtener_idiomas(evento, sesiones):
     idiomas = []
 
@@ -157,7 +138,9 @@ def obtener_idiomas(evento, sesiones):
 
     return list(dict.fromkeys(idiomas))
 
-
+# Recorre los eventos recibidos de ABC y selecciona los que son películas.
+# Limpia la sinopsis, recoge los datos y las sesiones de cada una y
+# prepara una lista con la información que utiliza CineData.
 def extraer_cartelera(data, cine):
 
     lista_peliculas = []
@@ -230,10 +213,9 @@ def extraer_cartelera(data, cine):
 
     return lista_peliculas
 
-# ==================================================
-# FUNCIÓN PRINCIPAL DEL SCRAPER
-# ==================================================
-
+# Comprueba que el cine elegido esté entre los configurados, descarga
+# su cartelera y utiliza extraer_cartelera() para obtener las películas.
+# Finalmente muestra cuántas se han encontrado y devuelve la lista.
 def obtener_peliculas(cine):
 
     if cine not in CINES_ABC:
@@ -251,9 +233,7 @@ def obtener_peliculas(cine):
     return lista_peliculas
 
 
-# ==================================================
 # PRUEBA DEL SCRAPER
-# ==================================================
 
 if __name__ == "__main__":
 

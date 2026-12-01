@@ -4,17 +4,18 @@ import json
 import textwrap
 import shutil
 
-
+# Conexion local:
+# HOST = "127.0.0.1"
+# Conexión remota (Mac Fermin):
 HOST = "10.236.28.132"
 PORT = 5050
 
 
-# ==========================================
-# COMUNICACIÓN TCP
-# ==========================================
-
+# Esta función se encarga de establecer la comunicación con el
+# servidor mediante sockets TCP. Recibe una petición, la convierte
+# a formato JSON y la envía al servidor. Después espera su respuesta
+# y la devuelve convertida a un objeto de Python.
 def enviar_peticion(peticion):
-
     with socket.create_connection(
         (HOST, PORT),
         timeout=30
@@ -40,7 +41,11 @@ def enviar_peticion(peticion):
 
         return json.loads(respuesta)
 
-
+# Esta función prepara las solicitudes que se envían al servidor,
+# indicando la acción que queremos realizar y sus parámetros.
+# Utiliza enviar_peticion() para comunicarse con el servidor y
+# comprueba si la respuesta es correcta. Si ocurre algún error,
+# lo indica y, si todo funciona, devuelve los datos solicitados.
 def solicitar_datos(accion, **parametros):
 
     peticion = {
@@ -57,11 +62,9 @@ def solicitar_datos(accion, **parametros):
 
     return respuesta.get("datos")
 
-
-# ==========================================
-# SELECCIONAR OPCIÓN
-# ==========================================
-
+# Pide al usuario que introduzca una opción del menú y verifica que sea
+# un número dentro del rango permitido. Si la opción no es válida,
+# vuelve a solicitarla hasta obtener una respuesta correcta.
 def seleccionar_opcion(cantidad):
 
     while True:
@@ -79,11 +82,10 @@ def seleccionar_opcion(cantidad):
 
         print("Opción no válida. Inténtalo de nuevo.")
 
-
-# ==========================================
-# MOSTRAR FICHA
-# ==========================================
-
+# Muestra por pantalla la información de la película seleccionada,
+# incluyendo sus datos generales, la sinopsis y la valoración de TMDb.
+# Adapta el ancho de la sinopsis a la terminal y muestra un mensaje
+# cuando algún dato o valoración no está disponible.
 def mostrar_ficha(ficha):
 
     print("\n" + "=" * 50)
@@ -167,11 +169,9 @@ def mostrar_ficha(ficha):
 
     print("\n" + "=" * 50)
 
-
-# ==========================================
-# MENÚ DE PELÍCULAS
-# ==========================================
-
+# Solicita al servidor las películas del cine seleccionado y las presenta
+# en un listado. Permite elegir una película para consultar su ficha
+# completa o volver al menú anterior cuando el usuario lo indique.
 def menu_peliculas(cadena, cine):
 
     peliculas = solicitar_datos(
@@ -218,11 +218,9 @@ def menu_peliculas(cadena, cine):
             "al listado de películas..."
         )
 
-
-# ==========================================
-# MENÚ DE CINES
-# ==========================================
-
+# Obtiene del servidor los cines disponibles en la ciudad seleccionada
+# y muestra sus nombres para que el usuario pueda elegir uno.
+# Al seleccionar un cine, abre el menú con su cartelera.
 def menu_cines(cadena, ciudad):
 
     cines = solicitar_datos(
@@ -257,11 +255,9 @@ def menu_cines(cadena, ciudad):
 
         menu_peliculas(cadena, cine)
 
-
-# ==========================================
-# MENÚ DE CIUDADES
-# ==========================================
-
+# Consulta las ciudades disponibles para la cadena de cine elegida.
+# Muestra el listado y permite acceder a los cines de una ciudad,
+# o regresar al menú de selección de cadenas.
 def menu_ciudades(cadena):
 
     ciudades = solicitar_datos(
@@ -295,11 +291,10 @@ def menu_ciudades(cadena):
 
         menu_cines(cadena, ciudad)
 
-
-# ==========================================
-# MENÚ PRINCIPAL
-# ==========================================
-
+# Inicia el cliente de CineData y muestra el menú principal de cadenas.
+# A partir de la selección del usuario, permite navegar por ciudades,
+# cines y películas. También controla los posibles errores de conexión
+# o de consulta para mostrar un mensaje comprensible.
 def main():
 
     print("\n" + "=" * 50)

@@ -1,9 +1,3 @@
-
-# ==========================================
-# INTEGRACIÓN DE KINÉPOLIS EN CINEDATA
-# ==========================================
-
-
 from collections import defaultdict
 
 from scrapers import kinepolis as scraper
@@ -21,9 +15,7 @@ from integracion.cadenas import (
 CADENA = "Kinépolis"
 
 
-# ==========================================
 # RELACIÓN ENTRE CINES Y CIUDADES
-# ==========================================
 
 CIUDAD_POR_CINE = {
     "KALIC": ("alicante", "Alicante"),
@@ -39,11 +31,10 @@ CIUDAD_POR_CINE = {
     "KVAL": ("valencia", "Valencia")
 }
 
-
-# ==========================================
-# AGRUPAR CINES POR CIUDAD
-# ==========================================
-
+# Recibe los cines obtenidos de Kinépolis y los organiza por ciudades.
+# Utiliza la relación de identificadores configurada en CIUDAD_POR_CINE,
+# comprueba que cada cine tenga una ciudad asignada y devuelve
+# las ciudades y sus cines ordenados alfabéticamente.
 def agrupar_cines_por_ciudad(cines):
 
     agrupados = defaultdict(list)
@@ -87,11 +78,10 @@ def agrupar_cines_por_ciudad(cines):
         key=lambda c: c["nombre"].casefold()
     )
 
-
-# ==========================================
-# INTEGRAR KINÉPOLIS
-# ==========================================
-
+# Coordina la integración de Kinépolis en CineData. Obtiene los cines,
+# los agrupa por ciudad y guarda sus ubicaciones en SQLite. Después
+# normaliza y registra las películas de cada cine, controlando los errores
+# y mostrando un resumen de los resultados al terminar.
 def integrar_kinepolis():
 
     print("\n" + "=" * 50)
@@ -105,7 +95,7 @@ def integrar_kinepolis():
             "cartelera JSON guardada localmente."
         )
 
-    # 1. Obtener cines desde el scraper
+    # Obtener cines desde el scraper
     cines = scraper.obtener_cines()
 
     if not cines:
@@ -113,10 +103,10 @@ def integrar_kinepolis():
             "No se han encontrado cines Kinépolis."
         )
 
-    # 2. Agrupar los cines por ciudad
+    # Agrupar los cines por ciudad
     ciudades = agrupar_cines_por_ciudad(cines)
 
-    # 3. Guardar ciudades y cines en SQLite
+    # Guardar ciudades y cines en SQLite
     total_ciudades, total_cines = registrar_ubicaciones(
         CADENA,
         ciudades
@@ -132,7 +122,7 @@ def integrar_kinepolis():
         "errores": 0
     }
 
-    # 4. Procesar las películas de cada cine
+    # Procesar las películas de cada cine
     for cine in cines:
 
         print("\n" + "-" * 40)
@@ -159,7 +149,7 @@ def integrar_kinepolis():
                 resumen["sin_peliculas"] += 1
                 continue
 
-            # 5. Normalizar películas
+            # Normalizar películas
             normalizadas = normalizar_peliculas_kinepolis(
                 originales
             )
@@ -184,7 +174,7 @@ def integrar_kinepolis():
                     "Hay identificadores duplicados."
                 )
 
-            # 6. Guardar cartelera en SQLite
+            # Guardar cartelera en SQLite
             cantidad = registrar_cartelera(
                 CADENA,
                 cine["id"],
@@ -207,9 +197,8 @@ def integrar_kinepolis():
                 "de este cine."
             )
 
-    # ======================================
+
     # RESUMEN FINAL
-    # ======================================
 
     print("\n" + "=" * 50)
     print("        RESUMEN DE KINÉPOLIS")
@@ -237,10 +226,6 @@ def integrar_kinepolis():
 
     return resumen
 
-
-# ==========================================
-# EJECUCIÓN INDEPENDIENTE
-# ==========================================
 
 if __name__ == "__main__":
     integrar_kinepolis()

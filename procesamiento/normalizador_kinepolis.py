@@ -1,7 +1,7 @@
-# ==========================================
-# NORMALIZADOR DE KINÉPOLIS
-# ==========================================
-
+# Recibe los datos de una película obtenida de Kinépolis y los adapta
+# al formato común de CineData. Comprueba que tenga identificador y
+# título válidos, normaliza su duración y géneros, y organiza el resto
+# de la información para poder almacenarla posteriormente en SQLite.
 def normalizar_pelicula_kinepolis(pelicula):
 
     if not isinstance(pelicula, dict):
@@ -61,11 +61,10 @@ def normalizar_pelicula_kinepolis(pelicula):
         )[:10]
     }
 
-
-# ==========================================
-# NORMALIZAR UNA LISTA DE PELÍCULAS
-# ==========================================
-
+# Recorre todas las películas descargadas de Kinépolis y aplica
+# normalizar_pelicula_kinepolis() a cada una de ellas.
+# Devuelve una lista con los resultados de la normalización,
+# que posteriormente serán comprobados antes de guardarse.
 def normalizar_peliculas_kinepolis(peliculas):
 
     return [

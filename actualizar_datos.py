@@ -33,10 +33,9 @@ MINUTOS_REINTENTO = 30
 PAUSA_PETICIONES = 1
 
 
-# ==========================================
-# CREAR TABLA DE CONTROL
-# ==========================================
-
+# Crea, si todavía no existe, la tabla que registra el estado de las
+# actualizaciones de cada cine. Guarda los últimos intentos, las descargas
+# correctas y posibles errores para controlar las próximas consultas.
 def crear_tabla_control():
 
     conexion = conectar()
@@ -60,11 +59,9 @@ def crear_tabla_control():
     finally:
         conexion.close()
 
-
-# ==========================================
-# CONSULTAR ESTADO DE UN CINE
-# ==========================================
-
+# Busca en SQLite la información de la última actualización de un cine
+# de Yelmo: cuándo se intentó, cuándo se completó correctamente y
+# cuál fue el resultado.
 def consultar_estado(id_cine):
 
     conexion = conectar()
@@ -85,11 +82,9 @@ def consultar_estado(id_cine):
     finally:
         conexion.close()
 
-
-# ==========================================
-# REGISTRAR RESULTADO DE ACTUALIZACIÓN
-# ==========================================
-
+# Registra el resultado de una actualización, guardando la fecha del
+# intento y si ha terminado correctamente o con error. Si falla, mantiene
+# la fecha de la última descarga válida que ya estuviera almacenada.
 def registrar_estado(id_cine, estado, detalle="", exito=False):
 
     ahora = int(time.time())
@@ -137,11 +132,9 @@ def registrar_estado(id_cine, estado, detalle="", exito=False):
     finally:
         conexion.close()
 
-
-# ==========================================
-# COMPROBAR SI UN CINE NECESITA ACTUALIZACIÓN
-# ==========================================
-
+# Comprueba si es necesario volver a consultar la cartelera de un cine.
+# Evita repetir descargas correctas durante 24 horas y, si ha habido
+# un error reciente, espera 30 minutos antes de reintentarlo.
 def necesita_actualizacion(id_cine):
 
     estado = consultar_estado(id_cine)
@@ -172,11 +165,9 @@ def necesita_actualizacion(id_cine):
 
     return True
 
-
-# ==========================================
-# ACTUALIZAR UN CINE
-# ==========================================
-
+# Descarga la cartelera de un cine de Yelmo y verifica que los datos
+# recibidos estén completos. Después normaliza las películas, las guarda
+# en SQLite y registra si la actualización fue correcta, fallida o vacía.
 def actualizar_cine(cine):
 
     id_cine = cine["id"]
@@ -294,11 +285,9 @@ def actualizar_cine(cine):
 
         return "error"
 
-
-# ==========================================
-# ACTUALIZACIÓN GENERAL DE YELMO
-# ==========================================
-
+# Coordina la actualización de los cines de Yelmo. Obtiene las ciudades
+# y sus cines, registra sus ubicaciones y revisa qué carteleras necesitan
+# actualizarse. Finalmente muestra un resumen de los resultados.
 def actualizar_yelmo(solo_valencia=False):
 
     print("\n" + "=" * 50)
@@ -383,10 +372,6 @@ def actualizar_yelmo(solo_valencia=False):
 
     return resumen
 
-
-# ==========================================
 # EJECUTAR ACTUALIZACIÓN COMPLETA
-# ==========================================
-
 if __name__ == "__main__":
     actualizar_yelmo()

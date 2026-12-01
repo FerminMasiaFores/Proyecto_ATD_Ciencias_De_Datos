@@ -23,10 +23,6 @@ from almacenamiento.database import (
 )
 
 
-# ==========================================
-# CONFIGURACIÓN
-# ==========================================
-
 CADENA = "ABC"
 
 HORAS_ACTUALIZACION = 24
@@ -34,10 +30,8 @@ MINUTOS_REINTENTO = 30
 PAUSA_PETICIONES = 1
 
 
-# ==========================================
-# CREAR TABLA DE CONTROL
-# ==========================================
-
+# Crea la tabla de SQLite que guarda el estado de las actualizaciones
+# de cada cine ABC, incluyendo los intentos, los resultados y las fechas.
 def crear_control_abc():
 
     conexion = conectar()
@@ -61,11 +55,8 @@ def crear_control_abc():
     finally:
         conexion.close()
 
-
-# ==========================================
-# CONSULTAR ÚLTIMA ACTUALIZACIÓN
-# ==========================================
-
+# Consulta en SQLite cuándo se intentó actualizar por última vez un cine
+# y si su última actualización terminó correctamente o con un error.
 def consultar_estado(id_cine):
 
     conexion = conectar()
@@ -89,11 +80,8 @@ def consultar_estado(id_cine):
     finally:
         conexion.close()
 
-
-# ==========================================
-# COMPROBAR SI NECESITA ACTUALIZACIÓN
-# ==========================================
-
+# Comprueba si es necesario volver a descargar la cartelera de un cine.
+# Espera 24 horas tras una actualización correcta y 30 minutos si hubo un error.
 def necesita_actualizacion(id_cine):
 
     registro = consultar_estado(id_cine)
@@ -126,11 +114,8 @@ def necesita_actualizacion(id_cine):
 
     return True
 
-
-# ==========================================
-# GUARDAR ESTADO DE UN CINE
-# ==========================================
-
+# Guarda en SQLite el resultado de un intento de actualización.
+# Si falla, conserva la fecha de la última descarga correcta del cine.
 def registrar_estado(id_cine, estado, detalle=""):
 
     ahora = int(time.time())
@@ -183,11 +168,9 @@ def registrar_estado(id_cine, estado, detalle=""):
     finally:
         conexion.close()
 
-
-# ==========================================
-# ACTUALIZAR UN CINE ABC
-# ==========================================
-
+# Obtiene y normaliza la cartelera de un cine ABC antes de guardarla en SQLite.
+# Comprueba los datos recibidos y registra el resultado, conservando la
+# información anterior si ocurre algún error.
 def actualizar_cine_abc(nombre_cine, datos_cine):
 
     id_cine = datos_cine["subdominio"]
@@ -203,7 +186,7 @@ def actualizar_cine_abc(nombre_cine, datos_cine):
 
     try:
 
-        # 1. Descargar películas desde ABC
+        #Descargar películas desde ABC
         originales = obtener_peliculas(nombre_cine)
 
         if not isinstance(originales, list):
@@ -223,7 +206,7 @@ def actualizar_cine_abc(nombre_cine, datos_cine):
             len(originales)
         )
 
-        # 2. Normalizar
+        #Normalizar
         normalizadas = normalizar_peliculas_abc(
             originales
         )
@@ -243,7 +226,7 @@ def actualizar_cine_abc(nombre_cine, datos_cine):
                 "Existen identificadores duplicados."
             )
 
-        # 3. Guardar en SQLite
+        #Guardar en SQLite
         cantidad = registrar_cartelera(
             CADENA,
             id_cine,
@@ -251,7 +234,7 @@ def actualizar_cine_abc(nombre_cine, datos_cine):
             normalizadas
         )
 
-        # 4. Registrar actualización correcta
+        #Registrar actualización correcta
         registrar_estado(
             id_cine,
             "correcto",
@@ -277,11 +260,9 @@ def actualizar_cine_abc(nombre_cine, datos_cine):
 
         return "error"
 
-
-# ==========================================
-# ACTUALIZACIÓN GENERAL DE ABC
-# ==========================================
-
+# Coordina la actualización de los cinco cines ABC. Registra sus ciudades,
+# revisa qué carteleras necesitan descargarse y muestra un resumen final
+# con las actualizaciones realizadas, los errores y los cines omitidos.
 def actualizar_abc():
 
     print("\n" + "=" * 50)
@@ -338,10 +319,6 @@ def actualizar_abc():
 
     return resumen
 
-
-# ==========================================
-# EJECUCIÓN
-# ==========================================
 
 if __name__ == "__main__":
     actualizar_abc()

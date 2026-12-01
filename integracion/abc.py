@@ -1,4 +1,3 @@
-
 from collections import defaultdict
 
 from scrapers import abc as scraper
@@ -13,9 +12,7 @@ from integracion.cadenas import (
 )
 
 
-# ==========================================
 # CONFIGURACIÓN
-# ==========================================
 
 CADENA = "ABC"
 
@@ -28,10 +25,9 @@ CIUDADES_ABC = {
 }
 
 
-# ==========================================
-# OBTENER CIUDADES Y CINES
-# ==========================================
-
+# Organiza los cinco cines ABC según la ciudad que tienen asignada.
+# Comprueba las ubicaciones configuradas, agrupa los cines por ciudad
+# y devuelve las listas ordenadas para registrarlas después en SQLite.
 def obtener_ubicaciones_abc():
 
     agrupados = defaultdict(list)
@@ -74,18 +70,16 @@ def obtener_ubicaciones_abc():
         key=lambda c: c["nombre"].casefold()
     )
 
-
-# ==========================================
-# INTEGRAR CINES ABC
-# ==========================================
-
+# Coordina la integración de los cines ABC en CineData. Registra sus
+# ciudades y cines, obtiene y normaliza las carteleras y las guarda en SQLite.
+# Si falla algún cine, conserva sus datos anteriores y continúa con los demás.
 def integrar_abc():
 
     print("\n" + "=" * 50)
     print("          INTEGRACIÓN CINES ABC")
     print("=" * 50)
 
-    # 1. Guardar ciudades y cines
+    # Guardar ciudades y cines
     ciudades = obtener_ubicaciones_abc()
 
     total_ciudades, total_cines = registrar_ubicaciones(
@@ -103,7 +97,7 @@ def integrar_abc():
         "peliculas_procesadas": 0
     }
 
-    # 2. Recorrer los cines ABC
+    # Recorrer los cines ABC
     for nombre_cine, datos_cine in scraper.CINES_ABC.items():
 
         print("\n" + "-" * 45)
@@ -135,7 +129,7 @@ def integrar_abc():
                 resumen["sin_peliculas"] += 1
                 continue
 
-            # 3. Normalizar
+            # Normalizar
             normalizadas = normalizar_peliculas_abc(
                 originales
             )
@@ -150,7 +144,7 @@ def integrar_abc():
                 len(normalizadas)
             )
 
-            # 4. Guardar en SQLite
+            # Guardar en SQLite
             cantidad = registrar_cartelera(
                 CADENA,
                 id_cine,
@@ -181,9 +175,8 @@ def integrar_abc():
                 "Se conserva la cartelera anterior."
             )
 
-    # ======================================
+
     # RESUMEN
-    # ======================================
 
     print("\n" + "=" * 50)
     print("        RESUMEN INTEGRACIÓN ABC")
@@ -211,10 +204,6 @@ def integrar_abc():
 
     return resumen
 
-
-# ==========================================
-# EJECUCIÓN INDEPENDIENTE
-# ==========================================
 
 if __name__ == "__main__":
     integrar_abc()
